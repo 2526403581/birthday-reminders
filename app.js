@@ -1,10 +1,11 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "birthday-reminders-data-v1";
-  const ALERT_KEY = "birthday-reminders-alert-date-v1";
+  const STORAGE_KEY_PREFIX = "birthday-reminders-data-v1:";
+  const ALERT_KEY_PREFIX = "birthday-reminders-alert-date-v1:";
   const core = window.BirthdayCore;
   const fileInput = document.getElementById("workbook-input");
+  const birthdayApp = document.getElementById("birthday-app");
   const status = document.getElementById("status");
   const todayList = document.getElementById("today-list");
   const upcomingList = document.getElementById("upcoming-list");
@@ -17,6 +18,10 @@
   const notificationsButton = document.getElementById("notifications-button");
 
   let savedData = { birthdays: [], issues: [], sheets: [] };
+  let storageKey = null;
+  let alertKey = null;
+  let authenticated = false;
+  let refreshTimer = null;
 
   function setStatus(message, state) {
     status.textContent = message;
@@ -103,6 +108,7 @@
   }
 
   function render() {
+    if (!authenticated) return;
     const today = new Date();
     const due = core.remindersForDate(savedData.birthdays, today);
     const upcoming = core.upcomingBirthdays(savedData.birthdays, today, 30);
@@ -133,11 +139,12 @@
   }
 
   function sendBrowserAlertIfNeeded(due) {
+    if (!alertKey) return;
     let lastAlert;
     try {
-      lastAlert = localStorage.getItem(ALERT_KEY);
+      lastAlert = localStorage.getItem(alertKey);
       if (lastAlert === todayKey()) return;
-      localStorage.setItem(ALERT_KEY, todayKey());
+      localStorage.setItem(alertKey, todayKey());
     } catch (error) {
       setStatus(`The reminder is shown on this page, but browser storage is unavailable: ${error.message}`, "error");
       return;
@@ -168,6 +175,8 @@
   }
 
   async function importWorkbook(file) {
+    if (!authenticated || !storageKey) return;
+    const importStorageKey = storageKey;
     if (!window.XLSX) {
       setStatus("The Excel reader could not load. Check your internet connection and reload the page.", "error");
       return;
@@ -191,13 +200,14 @@
         };
       });
       const imported = core.importSheets(sheets);
+      if (!authenticated || storageKey !== importStorageKey) return;
       if (!imported.birthdays.length && !imported.issues.length) {
         setStatus("No rows were found. Check that the selected workbook contains data.", "error");
         return;
       }
       savedData = imported;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(savedData));
+        localStorage.setItem(importStorageKey, JSON.stringify(savedData));
       } catch (error) {
         setStatus(`Workbook read, but this browser could not save the birthdays locally: ${error.message}`, "error");
       }
@@ -211,12 +221,14 @@
   }
 
   fileInput.addEventListener("change", () => {
+    if (!authenticated) return;
     const file = fileInput.files && fileInput.files[0];
     if (file) importWorkbook(file);
     fileInput.value = "";
   });
 
   notificationsButton.addEventListener("click", async () => {
+    if (!authenticated) return;
     if (!("Notification" in window)) return;
     try {
       const permission = await Notification.requestPermission();
@@ -233,10 +245,11 @@
   });
 
   clearButton.addEventListener("click", () => {
+    if (!authenticated || !storageKey || !alertKey) return;
     if (!window.confirm("Clear the birthdays saved in this browser? You can import the workbook again later.")) return;
     try {
-      localStorage.removeItem(STORAGE_KEY);
-      localStorage.removeItem(ALERT_KEY);
+      localStorage.removeItem(storageKey);
+      localStorage.removeItem(alertKey);
       savedData = { birthdays: [], issues: [], sheets: [] };
       render();
       setStatus("Saved birthdays cleared from this browser.");
@@ -246,8 +259,9 @@
   });
 
   function loadSavedData() {
+    if (!storageKey) return;
     try {
-      const serialized = localStorage.getItem(STORAGE_KEY);
+      const serialized = localStorage.getItem(storageKey);
       if (serialized) {
         const parsed = JSON.parse(serialized);
         if (!parsed || !Array.isArray(parsed.birthdays) || !Array.isArray(parsed.issues)
@@ -261,8 +275,25 @@
     }
   }
 
-  loadSavedData();
-  updateNotificationButton();
-  render();
-  window.setInterval(render, 60_000);
+  window.addEventListener("birthday-auth-change", (event) => {
+    const user = event.detail && event.detail.user;
+    authenticated = Boolean(user);
+    birthdayApp.hidden = !authenticated;
+
+    if (!authenticated) {
+      storageKey = null;
+      alertKey = null;
+      savedData = { birthdays: [], issues: [], sheets: [] };
+      return;
+    }
+
+    storageKey = `${STORAGE_KEY_PREFIX}${user.uid}`;
+    alertKey = `${ALERT_KEY_PREFIX}${user.uid}`;
+    savedData = { birthdays: [], issues: [], sheets: [] };
+    setStatus("Choose a workbook to get started.");
+    loadSavedData();
+    updateNotificationButton();
+    render();
+    if (refreshTimer === null) refreshTimer = window.setInterval(render, 60_000);
+  });
 })();

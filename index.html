@@ -12,6 +12,7 @@
     <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <script defer src="./birthday-core.js"></script>
     <script defer src="./app.js"></script>
+    <script type="module" src="./auth.js"></script>
   </head>
   <body>
     <main class="page">
@@ -24,6 +25,74 @@
         <div class="privacy-badge"><span aria-hidden="true">●</span> Your spreadsheet stays on this device</div>
       </header>
 
+      <section id="auth-card" class="auth-card" aria-labelledby="auth-title">
+        <div class="auth-copy">
+          <p class="eyebrow">ACCOUNT REQUIRED</p>
+          <h2 id="auth-title">Sign up or sign in</h2>
+          <p>Create an account and verify your email to use the birthday reminders. Your username and email are stored in Bethel JY’s Firebase account list. Firebase sends a verification email; no other emails are sent unless you request a password reset or another verification email.</p>
+          <p class="privacy-note">Your birthday workbook stays in this browser and is never uploaded. Birthday data is kept separately for each account on this device.</p>
+          <p>If you used an earlier version, import your workbook again after signing in.</p>
+        </div>
+
+        <div id="auth-mode-buttons" class="auth-mode-buttons" aria-label="Account options">
+          <button id="show-signup-button" class="button button-secondary" type="button" aria-pressed="true">Create account</button>
+          <button id="show-signin-button" class="button button-secondary" type="button" aria-pressed="false">Sign in</button>
+        </div>
+
+        <form id="signup-form" class="auth-form">
+          <label class="form-field">
+            <span>Username</span>
+            <input id="signup-username" name="username" type="text" autocomplete="nickname" maxlength="80" required>
+          </label>
+          <label class="form-field">
+            <span>Email address</span>
+            <input id="signup-email" name="email" type="email" autocomplete="email" required>
+          </label>
+          <label class="form-field">
+            <span>Password (at least 6 characters)</span>
+            <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="6" required>
+          </label>
+          <label class="consent-field">
+            <input id="signup-consent" name="consent" type="checkbox" required>
+            <span>I agree that Bethel JY stores my username and email in Firebase to manage my account. I understand a verification email will be sent.</span>
+          </label>
+          <button class="button button-primary" type="submit">Create account</button>
+        </form>
+
+        <form id="signin-form" class="auth-form" hidden>
+          <label class="form-field">
+            <span>Email address</span>
+            <input id="signin-email" name="email" type="email" autocomplete="email" required>
+          </label>
+          <label class="form-field">
+            <span>Password</span>
+            <input id="signin-password" name="password" type="password" autocomplete="current-password" required>
+          </label>
+          <div class="auth-actions">
+            <button class="button button-primary" type="submit">Sign in</button>
+            <button id="reset-password-button" class="button button-text" type="button">Forgot password?</button>
+          </div>
+        </form>
+
+        <div id="verification-panel" class="account-panel" hidden>
+          <h3>Verify your email to continue</h3>
+          <p>We sent a verification link to <strong id="verification-email"></strong>. Open it, then return here and check again.</p>
+          <div class="auth-actions">
+            <button id="check-verification-button" class="button button-primary" type="button">I’ve verified — check again</button>
+            <button id="resend-verification-button" class="button button-secondary" type="button">Resend verification email</button>
+            <button id="pending-signout-button" class="button button-text" type="button">Sign out</button>
+          </div>
+        </div>
+
+        <div id="account-panel" class="account-panel" hidden>
+          <p>Signed in as <strong id="account-username"></strong> (<span id="account-email"></span>).</p>
+          <button id="signout-button" class="button button-text" type="button">Sign out</button>
+        </div>
+
+        <p id="auth-status" class="auth-status" role="status" aria-live="polite">Connecting to secure sign-in…</p>
+      </section>
+
+      <div id="birthday-app" hidden>
       <section class="import-card" aria-labelledby="import-title">
         <div class="import-copy">
           <p class="eyebrow">GET STARTED</p>
@@ -37,20 +106,6 @@
           <button id="notifications-button" class="button button-secondary" type="button">Enable browser alerts</button>
           <button id="clear-button" class="button button-text" type="button" disabled>Clear saved birthdays</button>
         </div>
-      </section>
-
-      <section class="signup-card" aria-labelledby="signup-title">
-        <div>
-          <p class="eyebrow">OPTIONAL SIGN-UP</p>
-          <h2 id="signup-title">Let Bethel JY know you use the site</h2>
-          <p>Signing up sends your username and email directly to Bethel JY’s Google Form, only to keep a list of site users. You won’t be contacted. Your birthday workbook is not included.</p>
-        </div>
-        <a
-          class="button button-secondary signup-link"
-          href="https://docs.google.com/forms/d/e/1FAIpQLSfpTDuRlhbsmtHo24_DyCT-qpR90KHIOq4SSiOIdr1Wey9Z_A/viewform?usp=publish-editor"
-          target="_blank"
-          rel="noopener noreferrer"
-        >Open optional sign-up form</a>
       </section>
 
       <p id="status" class="status" role="status" aria-live="polite">Choose a workbook to get started.</p>
@@ -105,6 +160,7 @@
         <p>Birth years are ignored. February 29 birthdays are observed on February 28 in non-leap years.</p>
         <p>Alerts run only while this page is open. No messages are sent to people in your workbook.</p>
       </footer>
+      </div>
     </main>
     <noscript>This app needs JavaScript enabled to read your workbook in this browser.</noscript>
   </body>
