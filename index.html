@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#172554">
+    <meta name="description" content="Private birthday reminders from your Excel workbook.">
+    <title>Birthday Reminders</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <script defer src="./birthday-core.js"></script>
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <main class="page">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">YOUR PRIVATE BIRTHDAY PLANNER</p>
+          <h1>Birthday reminders</h1>
+          <p class="intro">A thoughtful heads-up, three days before the day.</p>
+        </div>
+        <div class="privacy-badge"><span aria-hidden="true">●</span> Your spreadsheet stays on this device</div>
+      </header>
+
+      <section class="import-card" aria-labelledby="import-title">
+        <div class="import-copy">
+          <p class="eyebrow">GET STARTED</p>
+          <h2 id="import-title">Bring in your birthday list</h2>
+          <p>Choose an Excel workbook. We’ll find the name and birthday columns across its sheets.</p>
+          <p class="privacy-note">Only names and birthday dates are saved in this browser. Your file is never uploaded.</p>
+        </div>
+        <div class="import-actions">
+          <label class="button button-primary" for="workbook-input">Choose Excel workbook</label>
+          <input id="workbook-input" class="visually-hidden" type="file" accept=".xlsx,.xls">
+          <button id="notifications-button" class="button button-secondary" type="button">Enable browser alerts</button>
+          <button id="clear-button" class="button button-text" type="button" disabled>Clear saved birthdays</button>
+        </div>
+      </section>
+
+      <p id="status" class="status" role="status" aria-live="polite">Choose a workbook to get started.</p>
+      <div id="reminder-notice" class="reminder-notice" role="alert" hidden></div>
+      <section id="summary" class="summary" aria-label="Workbook summary" hidden></section>
+
+      <div class="content-grid">
+        <section class="panel" aria-labelledby="today-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">THREE DAYS AHEAD</p>
+              <h2 id="today-title">Reminders today</h2>
+            </div>
+            <span id="today-count" class="count-pill">0</span>
+          </div>
+          <div id="today-list" class="people-list empty-state">No reminders due today.</div>
+        </section>
+
+        <section class="panel" aria-labelledby="upcoming-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">THE NEXT MONTH</p>
+              <h2 id="upcoming-title">Upcoming birthdays</h2>
+            </div>
+          </div>
+          <div id="upcoming-list" class="people-list empty-state">Import a workbook to see upcoming birthdays.</div>
+        </section>
+      </div>
+
+      <section class="panel issues-panel" aria-labelledby="issues-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">CHECK YOUR SPREADSHEET</p>
+            <h2 id="issues-title">Rows needing attention</h2>
+          </div>
+          <span id="issue-count" class="count-pill count-muted">0</span>
+        </div>
+        <p class="section-hint">Blank birthdays and values we couldn’t interpret appear here.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col">Sheet</th><th scope="col">Row</th><th scope="col">What needs attention</th></tr>
+            </thead>
+            <tbody id="issues-list">
+              <tr><td class="empty-cell" colspan="3">Import a workbook to check its rows.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer>
+        <p>Birth years are ignored. February 29 birthdays are observed on February 28 in non-leap years.</p>
+        <p>Alerts run only while this page is open. No messages are sent to people in your workbook.</p>
+      </footer>
+    </main>
+    <noscript>This app needs JavaScript enabled to read your workbook in this browser.</noscript>
+  </body>
+</html>
