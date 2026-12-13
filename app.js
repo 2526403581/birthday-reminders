@@ -362,5 +362,13 @@
     if (refreshTimer === null) refreshTimer = window.setInterval(render, 60_000);
   }
 
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch((error) => {
+        setStatus(`Offline support could not start: ${error.message}`, "error");
+      });
+    });
+  }
+
   initialize();
 })();
